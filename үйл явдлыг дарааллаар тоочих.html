@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Өглөөний бэлтгэл — 2.1в Үйл явдлыг дарааллаар тоочих</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #fffbeb 0%, #f0f9ff 52%, #ecfdf5 100%);
+    }
+    .card-pop {
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.08), 0 18px 32px rgba(15, 23, 42, 0.07);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-pop {
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-pop:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16);
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.9; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -1rem;
+      width: 12px;
+      height: 16px;
+      border-radius: 3px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @media print {
+      .no-print, .confetti-piece { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .card-pop { box-shadow: none !important; border: 1.5px solid #94a3b8 !important; break-inside: avoid; }
+      header { position: static !important; border-bottom: 2px solid #cbd5e1 !important; }
+      #passageStepsWrap { display: grid !important; }
+      #hiddenPassageNotice { display: none !important; }
+      @page { size: A4; margin: 12mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased overflow-x-hidden">
+  <!-- Celebration confetti container -->
+  <div id="confettiLayer" class="no-print" aria-hidden="true"></div>
+
+  <!-- 1. Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-4 border-amber-300 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-3xl shadow-md" aria-hidden="true">
+          🌅
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+              Өглөөний бэлтгэл — 2.1в Үйл явдлыг дарааллаар тоочих
+            </h1>
+            <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-xs sm:text-sm font-extrabold">
+              Есөнзүйл сумын ЕБС • 2а анги
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">
+            Унших, сонсох, аман тоочилт ба дарааллын интерактив хичээл
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 font-extrabold text-base sm:text-lg shadow-sm">
+          <span>⭐</span>
+          <span>Одод:</span>
+          <span id="starScore" class="text-2xl font-black text-orange-600">0</span>
+          <span class="text-sm font-bold text-amber-800">/ <span id="maxStarScore">9</span></span>
+        </div>
+
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print btn-pop px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base cursor-pointer"
+        >
+          🖨️ Хэвлэх (A4)
+        </button>
+
+        <button
+          type="button"
+          onclick="resetAll()"
+          class="no-print btn-pop px-4 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm sm:text-base cursor-pointer"
+        >
+          🔄 Дахин эхлэх
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+    <!-- 2. Reading Passage Section (5 sequential steps) -->
+    <section aria-labelledby="passageTitle" class="bg-white rounded-3xl border-4 border-sky-200 p-5 sm:p-8 card-pop space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-sky-100 pb-4">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-sky-900 text-sm font-extrabold">
+            📖 Унших эх
+          </span>
+          <h2 id="passageTitle" class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">
+            Өглөөний бэлтгэл
+          </h2>
+          <p class="text-sm sm:text-base font-semibold text-slate-600 mt-1">
+            Карт бүр дээр дарж тодруулаарай. Ангийн бүх сурагчид тод харагдах 5 алхам.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <button
+            type="button"
+            onclick="speakAllSteps()"
+            class="btn-pop px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base sm:text-lg cursor-pointer"
+          >
+            🔊 Сонсох
+          </button>
+          <button
+            type="button"
+            onclick="stopSpeech()"
+            class="btn-pop px-4 py-3 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm sm:text-base border-2 border-rose-300 cursor-pointer"
+          >
+            ⏹ Зогсоох
+          </button>
+          <button
+            type="button"
+            id="togglePassageBtn"
+            onclick="togglePassageVisibility()"
+            class="btn-pop px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-sm sm:text-base border-2 border-amber-300 cursor-pointer"
+          >
+            🙈 Эхийг нуух
+          </button>
+        </div>
+      </div>
+
+      <!-- Karaoke / Speech status bar -->
+      <div id="speechBar" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-300 px-4 py-3 text-emerald-950 font-bold text-base space-y-2 no-print">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span id="speechStatusText">🔊 Сонсож байна...</span>
+          <span id="speechProgressText" class="text-sm font-black text-emerald-700">0 / 5</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-emerald-200 overflow-hidden">
+          <div id="speechProgressFill" class="h-full w-0 bg-emerald-600 transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Notice when passage is hidden -->
+      <div id="hiddenPassageNotice" class="hidden rounded-3xl bg-sky-50 border-2 border-dashed border-sky-300 p-8 text-center space-y-2">
+        <div class="text-5xl">👂✨</div>
+        <h3 class="text-xl sm:text-2xl font-black text-sky-950">Эх нуугдсан байна!</h3>
+        <p class="text-slate-700 font-semibold text-base sm:text-lg">
+          «🔊 Сонсох» товчоор эхийг сонсоод, доорх дасгалуудаар дарааллыг шалгаарай.
+        </p>
+      </div>
+
+      <!-- 5 Clickable Step Cards -->
+      <div id="passageStepsWrap" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 3. Oral Retelling Support Section (Аман тоочилтын тулгуур үгс) -->
+    <section aria-labelledby="retellingTitle" class="bg-white rounded-3xl border-4 border-amber-300 p-5 sm:p-8 card-pop space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-sm font-extrabold">
+            🗣️ Аман тоочилтын тулгуур үгс
+          </span>
+          <h2 id="retellingTitle" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
+            Холбоос үгээр түүхийг тоочицгооё
+          </h2>
+          <p class="text-slate-600 font-semibold text-base sm:text-lg mt-1">
+            Карт бүр дээр дарж дутуу үйлдлийг нээгээд чанга уншиж дадлагажаарай.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="revealAllRetelling()"
+          class="no-print btn-pop px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm sm:text-base cursor-pointer"
+        >
+          👁️ Бүгдийг нээх
+        </button>
+      </div>
+
+      <div id="retellingGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 4. Interactive Exercise 1: Sequence Ordering (1-5) -->
+    <section aria-labelledby="ex1Title" class="bg-white rounded-3xl border-4 border-orange-200 p-5 sm:p-8 card-pop space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-orange-100 text-orange-800 text-sm font-extrabold">
+            🔢 Дасгал 1
+          </span>
+          <h2 id="ex1Title" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
+            Холилдсон 5 үйл явдлыг 1–5 дугаартай зөв дараалалд оруулаарай
+          </h2>
+          <p class="text-slate-600 font-semibold text-base sm:text-lg mt-1">
+            Эхлээд үйл явдлын карт дээр дарж сонгоод, дараа нь <strong>1–5</strong> дугаартай байранд дарж байрлуулна уу (эсвэл дугаарыг шууд солиорой).
+          </p>
+        </div>
+        <span class="text-sm sm:text-base font-extrabold text-orange-800 bg-orange-50 px-3.5 py-1.5 rounded-2xl border border-orange-200">
+          Нийт +5 ⭐
+        </span>
+      </div>
+
+      <!-- Shuffled source cards -->
+      <div id="ex1Pool" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+      <!-- 1-5 target slots -->
+      <div id="ex1Slots" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-2 no-print">
+        <button
+          type="button"
+          onclick="checkExercise1()"
+          class="btn-pop px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg cursor-pointer"
+        >
+          ✔️ Шалгах
+        </button>
+        <button
+          type="button"
+          onclick="resetExercise1()"
+          class="btn-pop px-5 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-base cursor-pointer"
+        >
+          🧹 Дахин эрэмбэлэх
+        </button>
+        <p id="ex1Feedback" class="text-base sm:text-lg font-extrabold text-slate-700"></p>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Exercise 2: Short Comprehension Questions -->
+    <section aria-labelledby="ex2Title" class="bg-white rounded-3xl border-4 border-emerald-200 p-5 sm:p-8 card-pop space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-extrabold">
+            ❓ Дасгал 2
+          </span>
+          <h2 id="ex2Title" class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
+            Богино асуултад хариулаарай
+          </h2>
+        </div>
+        <span class="text-sm sm:text-base font-extrabold text-emerald-800 bg-emerald-50 px-3.5 py-1.5 rounded-2xl border border-emerald-200">
+          Асуулт бүр +2 ⭐
+        </span>
+      </div>
+
+      <div id="ex2Container" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Toast message box (never using alert()) -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-3xl bg-slate-900 text-white px-5 py-4 shadow-2xl border-4 border-amber-400 no-print">
+    <div class="flex items-start gap-3">
+      <span id="toastIcon" class="text-3xl">🌟</span>
+      <div>
+        <div id="toastTitle" class="text-lg font-black text-amber-300">Маш сайн!</div>
+        <div id="toastText" class="text-sm sm:text-base text-slate-100 mt-0.5 font-medium"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Exact Text Data: "Өглөөний бэлтгэл"
+    // =========================================================================
+    const STEPS = [
+      {
+        id: 'step1',
+        num: 1,
+        title: 'Сэрэх',
+        text: 'Нар мандахын үеэр Бат сэрж, хөнжлөө эвхэв.',
+        icon: '☀️',
+        badge: 'bg-amber-100 text-amber-900 border-amber-300',
+        cardBg: 'bg-amber-50/70 border-amber-200',
+      },
+      {
+        id: 'step2',
+        num: 2,
+        title: 'Угаах',
+        text: 'Тэр угаалгын өрөөнд орж, нүүр гараа савандаж угаагаад шүдээ угаав.',
+        icon: '🪥',
+        badge: 'bg-sky-100 text-sky-900 border-sky-300',
+        cardBg: 'bg-sky-50/70 border-sky-200',
+      },
+      {
+        id: 'step3',
+        num: 3,
+        title: 'Хувцаслах',
+        text: 'Дараа нь дүрэмт хувцсаа өмсөж, гутлаа тосолж цэвэрлэв.',
+        icon: '👔',
+        badge: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+        cardBg: 'bg-indigo-50/70 border-indigo-200',
+      },
+      {
+        id: 'step4',
+        num: 4,
+        title: 'Өглөөний цай',
+        text: 'Ширээнд сууж, аав ээжтэйгээ хамт сүүтэй цай, талх идэв.',
+        icon: '🥣',
+        badge: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        cardBg: 'bg-emerald-50/70 border-emerald-200',
+      },
+      {
+        id: 'step5',
+        num: 5,
+        title: 'Сургууль руу',
+        text: 'Цүнхээ үүрээд «Баяртай» хэлэн, сургуулийнхаа зүг алхлаа.',
+        icon: '🎒',
+        badge: 'bg-orange-100 text-orange-900 border-orange-300',
+        cardBg: 'bg-orange-50/70 border-orange-200',
+      },
+    ];
+
+    const RETELLING_PROMPTS = [
+      { id: 'r1', connector: 'Эхлээд', rest: 'сэрээд хөнжлөө эвхсэн.' },
+      { id: 'r2', connector: 'Дараа нь', rest: 'нүүр гараа угааж, хувцасласан.' },
+      { id: 'r3', connector: 'Тэгээд', rest: 'өглөөний цайгаа уусан.' },
+      { id: 'r4', connector: 'Эцэст нь', rest: 'цүнхээ үүрээд сургууль руу явсан.' },
+    ];
+
+    const EX2_QUESTIONS = [
+      {
+        id: 'q_before_clothes',
+        question: '1. Бат хувцаслахаасаа өмнө ямар үйлдэл хийсэн бэ?',
+        options: [
+          'Нүүр гараа савандаж угаагаад шүдээ угаав.',
+          'Аав ээжтэйгээ хамт сүүтэй цай, талх идэв.',
+          'Цүнхээ үүрээд сургуулийнхаа зүг алхлаа.',
+        ],
+        correct: 0,
+      },
+      {
+        id: 'q_last_event',
+        question: '2. Хамгийн сүүлд ямар үйл явдал болсон бэ?',
+        options: [
+          'Нар мандахын үеэр сэрж, хөнжлөө эвхэв.',
+          'Гутлаа тосолж цэвэрлэв.',
+          'Цүнхээ үүрээд «Баяртай» хэлэн, сургуулийнхаа зүг алхлаа.',
+        ],
+        correct: 2,
+      },
+    ];
+
+    const MAX_STARS = 5 + EX2_QUESTIONS.length * 2; // 9 stars
+    const earnedStars = new Set();
+    const revealedRetelling = new Set();
+    let isPassageHidden = false;
+    let activeStepId = null;
+    let karaokeTimer = null;
+
+    // =========================================================================
+    // Web Audio API Chime (fallback so audio feedback never silently fails)
+    // =========================================================================
+    let audioCtx = null;
+    function playChime(type = 'step') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = type === 'success' ? [523.25, 659.25, 783.99] : type === 'error' ? [300, 240] : [660, 880];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.1, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.24);
+        });
+      } catch (err) {
+        // Ignore audio context restrictions
+      }
+    }
+
+    // =========================================================================
+    // Web Speech API (mn-MN) with Karaoke Fallback
+    // =========================================================================
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      clearInterval(karaokeTimer);
+      activeStepId = null;
+      document.getElementById('speechBar').classList.add('hidden');
+      document.getElementById('speechProgressFill').style.width = '0%';
+      renderPassageSteps();
+    }
+
+    function speakAllSteps() {
+      stopSpeech();
+      playChime('step');
+
+      const bar = document.getElementById('speechBar');
+      const statusText = document.getElementById('speechStatusText');
+      const progressText = document.getElementById('speechProgressText');
+      const progressFill = document.getElementById('speechProgressFill');
+      bar.classList.remove('hidden');
+
+      let idx = 0;
+      const highlightStep = (i) => {
+        const st = STEPS[i];
+        activeStepId = st.id;
+        statusText.textContent = `🔊 ${st.num}. ${st.title}: ${st.text}`;
+        progressText.textContent = `${st.num} / ${STEPS.length}`;
+        progressFill.style.width = `${(st.num / STEPS.length) * 100}%`;
+        renderPassageSteps();
+      };
+
+      const canSpeakMn = 'speechSynthesis' in window &&
+        window.speechSynthesis.getVoices().some((v) => (v.lang || '').toLowerCase().startsWith('mn'));
+
+      if (canSpeakMn) {
+        const speakNext = () => {
+          if (idx >= STEPS.length) {
+            setTimeout(stopSpeech, 500);
+            return;
+          }
+          highlightStep(idx);
+          const st = STEPS[idx];
+          const utter = new SpeechSynthesisUtterance(`${st.num}. ${st.title}. ${st.text}`);
+          utter.lang = 'mn-MN';
+          utter.rate = 0.92;
+          utter.onend = () => {
+            idx++;
+            speakNext();
+          };
+          utter.onerror = () => {
+            idx++;
+            speakNext();
+          };
+          window.speechSynthesis.speak(utter);
+        };
+        speakNext();
+      } else {
+        // Reliable karaoke fallback when mn-MN voice is absent
+        statusText.textContent = '✨ Караоке горим (mn-MN дуу хоолой суулгаагүй тул тодруулж байна)';
+        highlightStep(0);
+        karaokeTimer = setInterval(() => {
+          idx++;
+          if (idx >= STEPS.length) {
+            clearInterval(karaokeTimer);
+            setTimeout(stopSpeech, 600);
+            return;
+          }
+          highlightStep(idx);
+        }, 2500);
+      }
+    }
+
+    function togglePassageVisibility() {
+      isPassageHidden = !isPassageHidden;
+      document.getElementById('passageStepsWrap').classList.toggle('hidden', isPassageHidden);
+      document.getElementById('hiddenPassageNotice').classList.toggle('hidden', !isPassageHidden);
+      document.getElementById('togglePassageBtn').textContent = isPassageHidden ? '👁️ Эхийг харах' : '🙈 Эхийг нуух';
+    }
+
+    function selectPassageStep(stepId) {
+      activeStepId = activeStepId === stepId ? null : stepId;
+      playChime('step');
+      renderPassageSteps();
+    }
+
+    function renderPassageSteps() {
+      const wrap = document.getElementById('passageStepsWrap');
+      wrap.innerHTML = STEPS.map((st) => {
+        const isActive = activeStepId === st.id;
+        return `
+          <button
+            type="button"
+            onclick="selectPassageStep('${st.id}')"
+            class="text-left rounded-3xl border-2 p-5 flex flex-col justify-between gap-3 cursor-pointer transition-all ${st.cardBg} ${
+              isActive ? 'ring-4 ring-amber-400 border-amber-500 scale-[1.01]' : 'hover:border-sky-400'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3.5 py-1 rounded-2xl border font-black text-base sm:text-lg ${st.badge}">
+                ${st.num}. ${st.title}
+              </span>
+              <span class="text-3xl sm:text-4xl" aria-hidden="true">${st.icon}</span>
+            </div>
+            <p class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+              ${st.text}
+            </p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // Oral Retelling Prompts
+    // =========================================================================
+    function renderRetelling() {
+      const grid = document.getElementById('retellingGrid');
+      grid.innerHTML = RETELLING_PROMPTS.map((item) => {
+        const open = revealedRetelling.has(item.id);
+        return `
+          <button
+            type="button"
+            onclick="toggleRetelling('${item.id}')"
+            class="btn-pop text-left rounded-3xl border-2 p-5 cursor-pointer ${
+              open ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 hover:bg-amber-50/70 border-slate-200'
+            }"
+          >
+            <div class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
+              <span class="px-3 py-1 rounded-xl bg-orange-500 text-white font-black mr-2">${item.connector}</span>
+              ${
+                open
+                  ? `<span>${item.rest}</span>`
+                  : `<span class="inline-block px-3 py-0.5 rounded-xl bg-slate-200 text-slate-600 font-bold">Дарж үйлдлийг харах...</span>`
+              }
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleRetelling(id) {
+      if (revealedRetelling.has(id)) revealedRetelling.delete(id);
+      else revealedRetelling.add(id);
+      playChime('step');
+      renderRetelling();
+    }
+
+    function revealAllRetelling() {
+      RETELLING_PROMPTS.forEach((p) => revealedRetelling.add(p.id));
+      playChime('step');
+      renderRetelling();
+    }
+
+    // =========================================================================
+    // Exercise 1: Sequence Ordering (1-5)
+    // =========================================================================
+    const SHUFFLED_ORDER = ['step3', 'step5', 'step1', 'step4', 'step2'];
+    let selectedStepId = null;
+    const slotMap = { 1: null, 2: null, 3: null, 4: null, 5: null };
+
+    function renderExercise1() {
+      const used = new Set(Object.values(slotMap).filter(Boolean));
+      const pool = document.getElementById('ex1Pool');
+      pool.innerHTML = SHUFFLED_ORDER.map((id) => {
+        const st = STEPS.find((s) => s.id === id);
+        const placed = used.has(id);
+        const active = selectedStepId === id;
+        return `
+          <button
+            type="button"
+            ${placed ? 'disabled' : ''}
+            onclick="selectPoolStep('${id}')"
+            class="btn-pop rounded-2xl border-2 p-3.5 text-left flex flex-col gap-2 cursor-pointer ${
+              placed
+                ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-50 cursor-not-allowed'
+                : active
+                  ? 'bg-orange-500 text-white border-orange-700 scale-[1.02]'
+                  : 'bg-white hover:bg-amber-50 border-amber-300 text-slate-900'
+            }"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">${st.icon}</span>
+              <span class="text-xs font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">${st.title}</span>
+            </div>
+            <span class="text-sm font-extrabold leading-snug">${st.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      const slotsEl = document.getElementById('ex1Slots');
+      slotsEl.innerHTML = [1, 2, 3, 4, 5].map((num) => {
+        const assignedId = slotMap[num];
+        const st = assignedId ? STEPS.find((s) => s.id === assignedId) : null;
+        return `
+          <div
+            id="ex1slot_${num}"
+            onclick="clickSlot(${num})"
+            class="rounded-3xl border-4 border-dashed p-4 min-h-[145px] flex flex-col justify-between cursor-pointer transition ${
+              st ? 'border-sky-500 bg-sky-50' : 'border-slate-300 bg-slate-50 hover:bg-sky-50/50'
+            }"
+          >
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-full bg-orange-500 text-white font-black flex items-center justify-center text-lg">
+                ${num}
+              </span>
+              <span class="text-xs font-bold text-slate-500">${st ? 'Дарж буцаах' : 'Энд тавих'}</span>
+            </div>
+            ${
+              st
+                ? `<div class="mt-2"><div class="text-2xl">${st.icon}</div><div class="text-sm font-extrabold text-slate-900 leading-snug">${st.title}: ${st.text}</div></div>`
+                : '<div class="text-sm font-bold text-slate-400 text-center my-auto">Карт сонгоод дарна уу</div>'
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPoolStep(id) {
+      selectedStepId = selectedStepId === id ? null : id;
+      renderExercise1();
+    }
+
+    function clickSlot(num) {
+      if (selectedStepId) {
+        Object.keys(slotMap).forEach((k) => {
+          if (slotMap[k] === selectedStepId) slotMap[k] = null;
+        });
+        slotMap[num] = selectedStepId;
+        selectedStepId = null;
+        renderExercise1();
+      } else if (slotMap[num]) {
+        slotMap[num] = null;
+        renderExercise1();
+      } else {
+        showToast('👆', 'Карт сонгоорой', 'Эхлээд дээрх 5 үйл явдлын картаас нэгийг сонгоорой.');
+      }
+    }
+
+    function checkExercise1() {
+      let correctCount = 0;
+      [1, 2, 3, 4, 5].forEach((num) => {
+        const slot = document.getElementById('ex1slot_' + num);
+        const expectedId = 'step' + num;
+        slot.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+        if (slotMap[num] === expectedId) {
+          correctCount++;
+          slot.classList.add('border-emerald-500', 'bg-emerald-50');
+          awardStar('ex1_' + num, 1);
+        } else {
+          slot.classList.add('border-rose-400', 'bg-rose-50');
+        }
+      });
+
+      const fb = document.getElementById('ex1Feedback');
+      if (correctCount === 5) {
+        playChime('success');
+        fb.className = 'text-base sm:text-lg font-black text-emerald-700';
+        fb.textContent = '🎉 Яг зөв! 5 үйл явдлыг бүгдийг нь зөв дараалалд орууллаа (+5 ⭐)';
+      } else {
+        playChime('error');
+        fb.className = 'text-base sm:text-lg font-extrabold text-orange-700';
+        fb.textContent = `${correctCount} / 5 зөв байна. Улаан хүрээтэй байрлалаа дахин шалгаарай.`;
+      }
+    }
+
+    function resetExercise1() {
+      selectedStepId = null;
+      [1, 2, 3, 4, 5].forEach((num) => {
+        slotMap[num] = null;
+        earnedStars.delete('ex1_' + num);
+      });
+      document.getElementById('ex1Feedback').textContent = '';
+      updateStarsUI();
+      renderExercise1();
+    }
+
+    // =========================================================================
+    // Exercise 2: Short Comprehension Questions
+    // =========================================================================
+    function renderExercise2() {
+      const container = document.getElementById('ex2Container');
+      container.innerHTML = EX2_QUESTIONS.map((q) => `
+        <div id="ex2box_${q.id}" class="rounded-3xl border-2 border-slate-200 bg-emerald-50/40 p-5 space-y-3">
+          <h3 class="text-lg sm:text-xl font-black text-slate-900">${q.question}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${q.options.map((opt, idx) => `
+              <button
+                type="button"
+                onclick="checkEx2('${q.id}', ${idx}, this)"
+                class="btn-pop px-4 py-3 rounded-2xl bg-white hover:bg-emerald-100 border-2 border-emerald-200 text-left text-base sm:text-lg font-bold text-slate-800 cursor-pointer"
+              >
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <p id="ex2msg_${q.id}" class="text-sm sm:text-base font-extrabold"></p>
+        </div>
+      `).join('');
+    }
+
+    function checkEx2(qId, idx, btnEl) {
+      const q = EX2_QUESTIONS.find((x) => x.id === qId);
+      const box = document.getElementById('ex2box_' + qId);
+      const msg = document.getElementById('ex2msg_' + qId);
+      if (!q || !box || !msg) return;
+
+      box.querySelectorAll('button').forEach((b) => {
+        b.classList.remove('bg-emerald-500', 'text-white', 'border-emerald-700', 'bg-rose-100', 'border-rose-400');
+      });
+
+      if (idx === q.correct) {
+        btnEl.classList.add('bg-emerald-500', 'text-white', 'border-emerald-700');
+        box.classList.add('border-emerald-500', 'bg-emerald-50');
+        msg.className = 'text-sm sm:text-base font-extrabold text-emerald-700';
+        msg.textContent = '✅ Зөв хариуллаа! (+2 ⭐)';
+        playChime('success');
+        awardStar('ex2_' + qId, 2);
+      } else {
+        playChime('error');
+        btnEl.classList.add('bg-rose-100', 'border-rose-400');
+        msg.className = 'text-sm sm:text-base font-extrabold text-rose-700';
+        msg.textContent = '💡 Дахин бодоорой! Дээрх эхээ хараад дахин сонгоорой.';
+      }
+    }
+
+    // =========================================================================
+    // Stars, Toast, Confetti & Reset
+    // =========================================================================
+    function awardStar(key, pts) {
+      if (!earnedStars.has(key)) {
+        earnedStars.add(key);
+        updateStarsUI();
+        showToast('⭐', 'Мундаг байна!', `+${pts} од нэмэгдлээ.`);
+      }
+    }
+
+    function getTotalStars() {
+      let total = 0;
+      earnedStars.forEach((k) => {
+        total += k.startsWith('ex2_') ? 2 : 1;
+      });
+      return Math.min(total, MAX_STARS);
+    }
+
+    function updateStarsUI() {
+      const total = getTotalStars();
+      document.getElementById('starScore').textContent = String(total);
+      document.getElementById('maxStarScore').textContent = String(MAX_STARS);
+      if (total === MAX_STARS) {
+        launchConfetti();
+        showToast('🏆', 'Баяр хүргэе!', '2а ангийн сурагч чи бүх 9 одыг цуглуулж чадлаа!');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(icon, title, text) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastText').textContent = text;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      if (!layer) return;
+      const colors = ['#f97316', '#0ea5e9', '#10b981', '#facc15', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), 4600);
+      }
+    }
+
+    function resetAll() {
+      stopSpeech();
+      earnedStars.clear();
+      revealedRetelling.clear();
+      selectedStepId = null;
+      [1, 2, 3, 4, 5].forEach((n) => { slotMap[n] = null; });
+      document.getElementById('ex1Feedback').textContent = '';
+      updateStarsUI();
+      renderPassageSteps();
+      renderRetelling();
+      renderExercise1();
+      renderExercise2();
+      showToast('🔄', 'Дахин эхэллээ', 'Бүх дасгал, одны оноог шинэчиллээ.');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateStarsUI();
+      renderPassageSteps();
+      renderRetelling();
+      renderExercise1();
+      renderExercise2();
+    });
+  </script>
+</body>
+</html>
